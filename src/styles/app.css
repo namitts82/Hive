@@ -252,6 +252,14 @@ body {
   outline: none;
 }
 .node .label.editing { cursor: text; outline: none; }
+.node .label a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.node .label a:hover { text-decoration-thickness: 2px; }
+.node .label.editing a { cursor: text; }
 .node.dragging { opacity: 0.7; cursor: grabbing; }
 .node.drop-target { border-color: var(--accent); background: var(--accent-soft); }
 .node.collapsed::after {

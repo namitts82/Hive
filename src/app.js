@@ -1,6 +1,7 @@
 // Hive — entry point. Wires model, renderer, IO, history, and input.
 import * as M from './core/model.js';
 import { Renderer } from './view/render.js';
+import { renderLabel, readLabel, pasteIntoLabel } from './view/label.js';
 import { IOService } from './io/io.js';
 import { History } from './core/history.js';
 
@@ -216,6 +217,7 @@ function attachNodeHandlers() {
     el.addEventListener('dblclick', () => editNode(id));
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (justDragged) e.preventDefault(); // don't follow a link the node was dragged by
       selectedId = id;
       rerender();
     });
@@ -232,6 +234,8 @@ function editNode(id, selectAll = false) {
   const el = renderer.getNodeEl(id);
   if (!el) return;
   const label = el.querySelector('.label') || el;
+  // Double-clicking a word while editing should highlight it, not restart the edit.
+  if (label.classList.contains('editing')) return;
   label.classList.add('editing');
   label.setAttribute('contenteditable', 'true');
   label.focus();
@@ -246,28 +250,37 @@ function editNode(id, selectAll = false) {
   const finish = (commitChange) => {
     label.removeEventListener('blur', onBlur);
     label.removeEventListener('keydown', onKey);
+    label.removeEventListener('paste', onPaste);
     label.classList.remove('editing');
     label.removeAttribute('contenteditable');
     if (commitChange) {
-      const text = label.textContent.trim() || 'Untitled';
-      M.setText(doc.root, id, text);
-      commit();
-    } else {
-      const node = M.findNode(doc.root, id);
-      if (node) label.textContent = node.text;
+      const { text, links } = readLabel(label);
+      M.setText(doc.root, id, text || 'Untitled', links);
     }
+    const node = M.findNode(doc.root, id);
+    if (node) renderLabel(label, node, true);
+    if (commitChange) commit();
   };
   const onBlur = () => finish(true);
   const onKey = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); label.blur(); }
     else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
   };
+  const placeholder = selectAll ? label.textContent : null;
+  const onPaste = (e) => {
+    // A new node's placeholder is pre-selected to be overwritten, not to be linked.
+    const untouched = placeholder !== null && label.textContent === placeholder &&
+      window.getSelection().toString() === placeholder;
+    pasteIntoLabel(e, untouched);
+  };
+  label.addEventListener('paste', onPaste);
   label.addEventListener('blur', onBlur);
   label.addEventListener('keydown', onKey);
 }
 
 /* ---------------- Drag: reparent or free-move ---------------- */
 let drag = null;
+let justDragged = false;
 
 function onNodeMouseDown(e) {
   if (e.button !== 0) return;
@@ -329,6 +342,10 @@ function onDragUp(e) {
 
   if (!moved) { rerender(); return; }
 
+  // The click that ends a drag fires right after this mouseup.
+  justDragged = true;
+  setTimeout(() => { justDragged = false; }, 0);
+
   if (doc.layout === 'free') { commit(); return; }
 
   if (dropTarget) {
@@ -371,6 +388,8 @@ window.addEventListener('mouseup', () => {
 });
 els.wrap.addEventListener('click', (e) => {
   if (e.target.closest('.node')) return;
+  // Highlighting text can end outside the node; keep the edited node selected.
+  if (document.activeElement?.classList.contains('editing')) return;
   selectedId = doc.root.id;
   rerender();
 });

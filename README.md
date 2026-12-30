@@ -30,6 +30,7 @@ npx --yes http-server . -p 5173
 - **Visual editor** — radial, horizontal-tree, vertical-tree, and free layouts
 - **Drag-and-drop** to reparent nodes (with cycle prevention) or free-move in `free` layout
 - **Themes** — light, dark, sepia, high-contrast, aqua, prague
+- **Hyperlinks** — while editing a node, paste a link to insert it, or highlight text and paste a link to turn that text into a hyperlink; click a link to open it in a new tab (`http`, `https` and `mailto` only)
 - **Branch colors** — pastel outlines per branch, fully customizable per node
 - **Priorities & status** — mark any node 1–4 (corner badge) or complete (✓ badge with strike-through)
 - **Right-click context menu** — rename, add child/sibling, set priority, mark complete, color, duplicate, delete
@@ -64,6 +65,7 @@ npx --yes http-server . -p 5173
   "root": {
     "id": "root",
     "text": "Welcome",
+    "links": [ { "start": 0, "end": 7, "href": "https://example.com/" } ],
     "color": "#9ad0e8",
     "priority": 2,
     "completed": false,
@@ -71,6 +73,8 @@ npx --yes http-server . -p 5173
   }
 }
 ```
+
+`links` is optional: each entry makes the characters from `start` up to (not including) `end` of `text` a hyperlink.
 
 A sample lives at [samples/welcome.hmap.json](samples/welcome.hmap.json).
 
@@ -83,10 +87,12 @@ src/
   core/
     model.js          # tree CRUD, ids, validation
     history.js        # undo/redo snapshots
+    links.js          # hyperlink ranges + URL allow-list
   io/
     io.js             # File System Access API + autosave
   view/
     render.js         # SVG connectors + DOM nodes
+    label.js          # node text with hyperlinks, paste handling
     layout.js         # radial / tree-h / tree-v / free
   styles/
     app.css

@@ -1,6 +1,7 @@
 // Render the model into the DOM + SVG. Stateless except for caching node elements.
 import { walk } from '../core/model.js';
 import { computeLayout } from './layout.js';
+import { renderLabel } from './label.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -139,7 +140,7 @@ export class Renderer {
       el.classList.toggle('selected', n.id === selectedId);
       el.classList.toggle('collapsed', !!n.collapsed && n.children.length > 0);
       el.classList.toggle('completed', !!n.completed);
-      if (!label.classList.contains('editing')) label.textContent = n.text;
+      if (!label.classList.contains('editing')) renderLabel(label, n);
 
       // Priority / completion badge in the top-right corner.
       if (n.completed) {

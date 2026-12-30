@@ -1,5 +1,6 @@
 // Mind-map data model. Pure functions over a tree of nodes.
-// A node: { id, text, notes?, color?, collapsed?, x?, y?, children: [] }
+// A node: { id, text, links?, notes?, color?, collapsed?, x?, y?, children: [] }
+import { normalizeLinks } from './links.js';
 
 export const FORMAT = 'hive-mindmap';
 export const VERSION = 1;
@@ -82,9 +83,12 @@ export function deleteNode(root, nodeId) {
   return true;
 }
 
-export function setText(root, nodeId, text) {
+export function setText(root, nodeId, text, links = []) {
   const n = findNode(root, nodeId);
-  if (n) n.text = text;
+  if (!n) return;
+  n.text = text;
+  if (links.length) n.links = links;
+  else delete n.links;
 }
 
 export function toggleCollapsed(root, nodeId) {
@@ -151,6 +155,9 @@ export function loadDocument(raw) {
   walk(doc.root, (n) => {
     n.id ||= uid();
     n.children ||= [];
+    const links = normalizeLinks(String(n.text ?? ''), n.links);
+    if (links.length) n.links = links;
+    else delete n.links;
   });
   return doc;
 }
