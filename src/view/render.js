@@ -4,6 +4,7 @@ import { computeLayout } from './layout.js';
 import { renderLabel } from './label.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const PASTEL_COUNT = 24; // --node-pastel-1..N in themes.css
 
 // Pick black or white text for a given background color (hex / short hex / rgb()).
 function pickReadableFg(color) {
@@ -109,7 +110,7 @@ export class Renderer {
     // color are left out so their nodes don't get an unrelated pastel.
     const pastelIndex = new Map();
     doc.root.children.forEach((branch, i) => {
-      if (!branch.color) walk(branch, (n) => pastelIndex.set(n.id, i % 6));
+      if (!branch.color) walk(branch, (n) => pastelIndex.set(n.id, (i % PASTEL_COUNT) + 1));
     });
     walk(doc.root, (n, parent, depth) => {
       if (parent && (parent.collapsed)) return; // skip drawing under collapsed
@@ -137,8 +138,10 @@ export class Renderer {
       el.dataset.depth = depth;
       if (pastelIndex.has(n.id)) {
         el.dataset.pastel = pastelIndex.get(n.id);
+        el.style.setProperty('--pastel', `var(--node-pastel-${el.dataset.pastel})`);
       } else {
         delete el.dataset.pastel;
+        el.style.removeProperty('--pastel');
       }
       el.classList.toggle('root', n === doc.root);
       el.classList.toggle('selected', n.id === selectedId);

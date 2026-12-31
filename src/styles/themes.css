@@ -144,23 +144,37 @@
   --accent-soft: rgba(201, 162, 74, 0.22);
   --shadow: rgba(120, 90, 30, 0.12);
   --shadow-strong: rgba(120, 90, 30, 0.25);
-  /* Pastel palette used as default for non-root child nodes */
-  --node-pastel-1: #f9d5c5; /* peach */
-  --node-pastel-2: #f7e7a1; /* butter */
-  --node-pastel-3: #d6e9c6; /* sage */
-  --node-pastel-4: #cfe4f7; /* sky */
-  --node-pastel-5: #e2d4f0; /* lavender */
-  --node-pastel-6: #f5cde0; /* blush */
+  /* One pastel per depth-1 branch; count must match PASTEL_COUNT in render.js.
+     Tuned so every pair stays distinguishable and neighbours differ clearly. */
+  --node-pastel-1: #f9d5c5;
+  --node-pastel-2: #f7e7a1;
+  --node-pastel-3: #d6e9c6;
+  --node-pastel-4: #cfe4f7;
+  --node-pastel-5: #e2d4f0;
+  --node-pastel-6: #f5cde0;
+  --node-pastel-7: #6bc7bc;
+  --node-pastel-8: #d9aa74;
+  --node-pastel-9: #cea2d8;
+  --node-pastel-10: #b2ede6;
+  --node-pastel-11: #d4d791;
+  --node-pastel-12: #ddbfbc;
+  --node-pastel-13: #75bfe3;
+  --node-pastel-14: #96c38c;
+  --node-pastel-15: #cbbcfc;
+  --node-pastel-16: #8edefe;
+  --node-pastel-17: #9ce4bd;
+  --node-pastel-18: #e89e97;
+  --node-pastel-19: #f3ba8c;
+  --node-pastel-20: #c2c09b;
+  --node-pastel-21: #a3b0ee;
+  --node-pastel-22: #f0b1da;
+  --node-pastel-23: #aecfce;
+  --node-pastel-24: #c7acb7;
 }
 
 /* In Prague, every node takes the pastel of its depth-1 branch
    when the node has no explicit color set. */
-[data-theme='prague'] .node[data-pastel='0']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-1); }
-[data-theme='prague'] .node[data-pastel='1']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-2); }
-[data-theme='prague'] .node[data-pastel='2']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-3); }
-[data-theme='prague'] .node[data-pastel='3']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-4); }
-[data-theme='prague'] .node[data-pastel='4']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-5); }
-[data-theme='prague'] .node[data-pastel='5']:not([data-colored='1'], .drop-target) { background: var(--node-pastel-6); }
+[data-theme='prague'] .node[data-pastel]:not([data-colored='1'], .drop-target) { background: var(--pastel); }
 [data-theme='prague'] .node {
   border-color: var(--node-border);
   box-shadow: 0 2px 6px var(--shadow);
