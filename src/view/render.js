@@ -101,6 +101,22 @@ export class Renderer {
     doc.viewport = { ...this.viewport };
   }
 
+  /** Pan so a node is centred, but only if it isn't already comfortably in view. */
+  reveal(id) {
+    const el = this.nodeEls.get(id);
+    const pos = this.positions.get(id);
+    if (!el || !pos) return;
+    const margin = 24;
+    const n = el.getBoundingClientRect();
+    const w = this.wrapEl.getBoundingClientRect();
+    if (n.left >= w.left + margin && n.right <= w.right - margin &&
+        n.top >= w.top + margin && n.bottom <= w.bottom - margin) return;
+    const origin = this.worldOrigin();
+    this.viewport.x = origin.x - (origin.x + pos.x) * this.viewport.zoom;
+    this.viewport.y = origin.y - (origin.y + pos.y) * this.viewport.zoom;
+    this.applyTransform();
+  }
+
   render(doc, selectedId) {
     this.positions = computeLayout(doc);
 
@@ -113,7 +129,7 @@ export class Renderer {
       if (!branch.color) walk(branch, (n) => pastelIndex.set(n.id, (i % PASTEL_COUNT) + 1));
     });
     walk(doc.root, (n, parent, depth) => {
-      if (parent && (parent.collapsed)) return; // skip drawing under collapsed
+      if (parent && (parent.collapsed || !seen.has(parent.id))) return; // skip everything under collapsed
       seen.add(n.id);
       let el = this.nodeEls.get(n.id);
       if (!el) {
@@ -204,7 +220,7 @@ export class Renderer {
     const origin = this.worldOrigin();
 
     walk(doc.root, (n) => {
-      if (n.collapsed) return;
+      if (n.collapsed || !this.nodeEls.has(n.id)) return;
       const p = this.positions.get(n.id);
       if (!p) return;
       for (const c of n.children) {

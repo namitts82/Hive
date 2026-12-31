@@ -4,6 +4,7 @@ import { Renderer } from './view/render.js';
 import { renderLabel, readLabel, pasteIntoLabel } from './view/label.js';
 import { IOService } from './io/io.js';
 import { History } from './core/history.js';
+import { findMatches } from './core/search.js';
 
 const els = {
   wrap: document.getElementById('canvas-wrap'),
@@ -13,6 +14,8 @@ const els = {
   layoutSelect: document.getElementById('layout-select'),
   themeSelect: document.getElementById('theme-select'),
   contextMenu: document.getElementById('context-menu'),
+  search: document.getElementById('search-input'),
+  searchCount: document.getElementById('search-count'),
 };
 
 const io = new IOService();
@@ -21,6 +24,7 @@ const renderer = new Renderer(els.nodes, els.svg, els.wrap);
 
 let doc = M.newDocument('Central idea');
 let selectedId = doc.root.id;
+let matches = [];
 const isFreshMap = true;
 
 history.reset(doc);
@@ -42,6 +46,7 @@ window.addEventListener('resize', rerender);
 function rerender() {
   renderer.render(doc, selectedId);
   attachNodeHandlers();
+  updateSearch();
   setStatus(`${countNodes(doc.root)} nodes • ${doc.layout}`);
 }
 
@@ -192,6 +197,8 @@ async function runCommand(cmd) {
     case 'zoom-out':   renderer.zoomAt(els.wrap.clientWidth / 2, els.wrap.clientHeight / 2, 1 / 1.2); break;
     case 'zoom-reset': renderer.setViewport({ zoom: 1 }); rerender(); break;
     case 'fit':        renderer.fit(doc); rerender(); break;
+    case 'search-prev': stepMatch(-1); break;
+    case 'search-next': stepMatch(1); break;
   }
 }
 
@@ -206,6 +213,50 @@ function applyColor(node, color) {
     else delete n.color;
   });
 }
+
+/* ---------------- Search ---------------- */
+function updateSearch() {
+  matches = findMatches(doc.root, els.search.value);
+  const ids = new Set(matches);
+  for (const [id, el] of renderer.nodeEls) el.classList.toggle('match', ids.has(id));
+  els.nodes.classList.toggle('searching', matches.length > 0);
+
+  const current = matches.indexOf(selectedId);
+  els.searchCount.textContent = !els.search.value.trim() ? ''
+    : `${current === -1 ? '' : `${current + 1}/`}${matches.length}`;
+  document.querySelectorAll('[data-cmd^="search-"]').forEach((b) => { b.disabled = !matches.length; });
+}
+
+function goToMatch(id) {
+  selectedId = id;
+  if (M.expandAncestors(doc.root, id)) commit();
+  else rerender();
+  renderer.reveal(id);
+}
+
+function stepMatch(step) {
+  if (!matches.length) return;
+  const current = matches.indexOf(selectedId);
+  const next = current === -1 ? (step > 0 ? 0 : matches.length - 1) : current + step;
+  goToMatch(matches[(next + matches.length) % matches.length]);
+}
+
+els.search.addEventListener('input', () => {
+  updateSearch();
+  // Typing only jumps between visible nodes; Enter also opens collapsed branches.
+  const id = matches.includes(selectedId) ? selectedId
+    : matches.find((m) => !M.isHidden(doc.root, m));
+  if (id) goToMatch(id);
+});
+els.search.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); stepMatch(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') {
+    e.preventDefault();
+    els.search.value = '';
+    rerender();
+    els.wrap.focus();
+  }
+});
 
 /* ---------------- Node interaction ---------------- */
 function attachNodeHandlers() {
@@ -303,6 +354,7 @@ function onNodeMouseDown(e) {
   document.addEventListener('mouseup', onDragUp, { once: true });
   rerender();
   e.preventDefault();
+  els.search.blur(); // preventDefault keeps focus there, which would swallow node shortcuts
 }
 
 function onDragMove(e) {
@@ -413,10 +465,14 @@ els.wrap.addEventListener('wheel', (e) => {
 
 /* ---------------- Keyboard ---------------- */
 window.addEventListener('keydown', (e) => {
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && e.key.toLowerCase() === 'f') { e.preventDefault(); els.search.focus(); els.search.select(); return; }
+
   const editing = document.activeElement?.classList.contains('editing');
   if (editing) return;
+  // While searching, only save/open stay global; other keys belong to the text box.
+  if (e.target === els.search && !(ctrl && ['s', 'o'].includes(e.key.toLowerCase()))) return;
 
-  const ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); runCommand(e.shiftKey ? 'redo' : 'undo'); return; }
   if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); runCommand('redo'); return; }
   if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); runCommand(e.shiftKey ? 'save-as' : 'save'); return; }

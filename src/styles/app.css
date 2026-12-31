@@ -87,6 +87,26 @@ body {
 .toolbar button[aria-pressed='false'] { opacity: 0.55; }
 .toolbar button[aria-pressed='true']  { background: var(--accent-soft); border-color: var(--accent); }
 
+.toolbar button:disabled { opacity: 0.45; cursor: default; }
+.toolbar .search input {
+  font: inherit;
+  width: 160px;
+  min-height: 28px;
+  padding: 4px 8px;
+  color: var(--fg);
+  background: var(--btn-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.toolbar .search input::placeholder { color: var(--fg-muted); opacity: 1; }
+.toolbar .search input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.toolbar .search-count {
+  min-width: 36px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
 .toolbar label { color: var(--fg-muted); }
 
 /* ------- Context menu ------- */
@@ -260,6 +280,10 @@ body {
 }
 .node .label a:hover { text-decoration-thickness: 2px; }
 .node .label.editing a { cursor: text; }
+/* Search: matches keep full strength and get a ring; everything else fades. */
+.nodes.searching .node:not(.match) { opacity: 0.35; }
+.node.match { outline: 2px solid #e8590c; outline-offset: 2px; }
+.node.match.selected { outline-width: 4px; }
 .node.dragging { opacity: 0.7; cursor: grabbing; }
 .node.drop-target { border-color: var(--accent); background: var(--accent-soft); }
 .node.collapsed::after {

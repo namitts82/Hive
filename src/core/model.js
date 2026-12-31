@@ -96,6 +96,23 @@ export function toggleCollapsed(root, nodeId) {
   if (n && n.children.length) n.collapsed = !n.collapsed;
 }
 
+/** Expand every collapsed ancestor of a node. Returns true if anything changed. */
+export function expandAncestors(root, nodeId) {
+  let changed = false;
+  for (let p = findParent(root, nodeId); p; p = findParent(root, p.id)) {
+    if (p.collapsed) { p.collapsed = false; changed = true; }
+  }
+  return changed;
+}
+
+/** True if a collapsed ancestor keeps the node off the canvas. */
+export function isHidden(root, nodeId) {
+  for (let p = findParent(root, nodeId); p; p = findParent(root, p.id)) {
+    if (p.collapsed) return true;
+  }
+  return false;
+}
+
 /** Set or clear a priority (1-4). Pass null/undefined/0 to clear. */
 export function setPriority(root, nodeId, priority) {
   const n = findNode(root, nodeId);

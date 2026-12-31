@@ -31,6 +31,7 @@ npx --yes http-server . -p 5173
 - **Drag-and-drop** to reparent nodes (with cycle prevention) or free-move in `free` layout
 - **Themes** — light, dark, sepia, high-contrast, aqua, prague
 - **Hyperlinks** — while editing a node, paste a link to insert it, or highlight text and paste a link to turn that text into a hyperlink; click a link to open it in a new tab (`http`, `https` and `mailto` only)
+- **Search** — find text across the whole map, including collapsed branches; matches are ringed and everything else fades
 - **Branch colors** — pastel outlines per branch, fully customizable per node
 - **Priorities & status** — mark any node 1–4 (corner badge) or complete (✓ badge with strike-through)
 - **Right-click context menu** — rename, add child/sibling, set priority, mark complete, color, duplicate, delete
@@ -46,6 +47,7 @@ npx --yes http-server . -p 5173
   - `Ctrl+Z` / `Ctrl+Y` — undo / redo
   - `Ctrl+S` / `Ctrl+Shift+S` — save / save as
   - `Ctrl+O` — open
+  - `Ctrl+F` — search; `Enter` / `Shift+Enter` — next / previous match, `Esc` — clear
   - `A` — auto-align, `F` — fit to screen
   - Mouse wheel — zoom; click-drag empty area — pan
 - **Persistence**
@@ -87,6 +89,7 @@ src/
   core/
     model.js          # tree CRUD, ids, validation
     history.js        # undo/redo snapshots
+    search.js         # text search
     links.js          # hyperlink ranges + URL allow-list
   io/
     io.js             # File System Access API + autosave
