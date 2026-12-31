@@ -145,31 +145,31 @@
   --shadow: rgba(120, 90, 30, 0.12);
   --shadow-strong: rgba(120, 90, 30, 0.25);
   /* One pastel per depth-1 branch; count must match PASTEL_COUNT in render.js.
-     Tuned so every pair stays distinguishable and neighbours differ clearly. */
+     All equally light, varied by hue, and ordered so neighbours differ clearly. */
   --node-pastel-1: #f9d5c5;
   --node-pastel-2: #f7e7a1;
   --node-pastel-3: #d6e9c6;
   --node-pastel-4: #cfe4f7;
   --node-pastel-5: #e2d4f0;
   --node-pastel-6: #f5cde0;
-  --node-pastel-7: #6bc7bc;
-  --node-pastel-8: #d9aa74;
-  --node-pastel-9: #cea2d8;
-  --node-pastel-10: #b2ede6;
-  --node-pastel-11: #d4d791;
-  --node-pastel-12: #ddbfbc;
-  --node-pastel-13: #75bfe3;
-  --node-pastel-14: #96c38c;
-  --node-pastel-15: #cbbcfc;
-  --node-pastel-16: #8edefe;
-  --node-pastel-17: #9ce4bd;
-  --node-pastel-18: #e89e97;
-  --node-pastel-19: #f3ba8c;
-  --node-pastel-20: #c2c09b;
-  --node-pastel-21: #a3b0ee;
-  --node-pastel-22: #f0b1da;
-  --node-pastel-23: #aecfce;
-  --node-pastel-24: #c7acb7;
+  --node-pastel-7: #fcd39b;
+  --node-pastel-8: #f8e8c8;
+  --node-pastel-9: #baecde;
+  --node-pastel-10: #d4e49c;
+  --node-pastel-11: #a1e0fd;
+  --node-pastel-12: #ded6b5;
+  --node-pastel-13: #f8e3ea;
+  --node-pastel-14: #c5f9d1;
+  --node-pastel-15: #ecc6f5;
+  --node-pastel-16: #a4eefa;
+  --node-pastel-17: #c4dbda;
+  --node-pastel-18: #b5e4ba;
+  --node-pastel-19: #daefe7;
+  --node-pastel-20: #fbd7fe;
+  --node-pastel-21: #ddf5ae;
+  --node-pastel-22: #c1d7fb;
+  --node-pastel-23: #9be6df;
+  --node-pastel-24: #b0fbef;
 }
 
 /* In Prague, every node takes the pastel of its depth-1 branch
