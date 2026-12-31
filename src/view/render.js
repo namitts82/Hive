@@ -105,8 +105,12 @@ export class Renderer {
 
     // Reuse existing DOM nodes; remove stale.
     const seen = new Set();
-    const pastelIndex = new Map(); // id -> sibling index among depth-1 nodes
-    doc.root.children.forEach((c, i) => pastelIndex.set(c.id, i % 6));
+    // id -> palette index, shared by a whole depth-1 branch. Branches with a custom
+    // color are left out so their nodes don't get an unrelated pastel.
+    const pastelIndex = new Map();
+    doc.root.children.forEach((branch, i) => {
+      if (!branch.color) walk(branch, (n) => pastelIndex.set(n.id, i % 6));
+    });
     walk(doc.root, (n, parent, depth) => {
       if (parent && (parent.collapsed)) return; // skip drawing under collapsed
       seen.add(n.id);
@@ -131,7 +135,7 @@ export class Renderer {
       el.dataset.id = n.id;
       el.dataset.childrenCount = n.children.length;
       el.dataset.depth = depth;
-      if (depth === 1 && pastelIndex.has(n.id)) {
+      if (pastelIndex.has(n.id)) {
         el.dataset.pastel = pastelIndex.get(n.id);
       } else {
         delete el.dataset.pastel;
